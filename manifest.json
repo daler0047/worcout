@@ -1,0 +1,17 @@
+{
+  "name": "Workout",
+  "short_name": "Workout",
+  "start_url": "/worcout/",
+  "scope": "/worcout/",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1370 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Workout</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1a2435;
+      --border: #27354d;
+      --text: #eef3fb;
+      --muted: #8fa1bf;
+      --accent: #00e5ff;
+      --accent-2: #7c4dff;
+      --violet: #a855f7;
+      --violet-bright: #c084fc;
+      --warn: #ffb020;
+      --danger: #ff4d6d;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #181733 0%, var(--bg) 58%);
+      color: var(--text);
+      padding-bottom: 104px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 15, 23, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.3px; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    button, select, input[type="date"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    button { cursor: pointer; }
+    button:active { transform: scale(0.97); }
+    button.primary { background: linear-gradient(135deg, #00b8d4, #9333ea); border: none; color: #fff; }
+    button.violet {
+      border-color: rgba(168, 85, 247, 0.55);
+      color: var(--violet-bright);
+      background: rgba(168, 85, 247, 0.12);
+    }
+    button.warn { border-color: rgba(255, 176, 32, 0.55); color: var(--warn); }
+    button.danger { border-color: rgba(255, 77, 109, 0.5); color: var(--danger); }
+
+
+    .add-set-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(168, 85, 247, 0.6);
+      background: rgba(168, 85, 247, 0.08);
+      color: var(--violet-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .add-set-btn:hover { background: rgba(168, 85, 247, 0.16); }
+
+
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px 4px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto; padding: 8px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); font-size: 13px;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, var(--violet), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+    }
+
+
+    main { padding: 14px; max-width: 840px; margin: 0 auto; }
+    .day-toolbar {
+      background: linear-gradient(180deg, rgba(26, 36, 53, 0.85), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .day-toolbar-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .day-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .auto-date-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(168, 85, 247, 0.14); color: var(--violet-bright);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+
+    .rest-card {
+      background: linear-gradient(180deg, rgba(26, 31, 52, 0.9), var(--surface));
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: var(--radius);
+      padding: 32px 18px;
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+    }
+    .moon-wrap {
+      width: 78px; height: 78px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 30% 30%, rgba(192, 132, 252, 0.25), rgba(124, 77, 255, 0.08));
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      display: grid; place-items: center;
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.22);
+    }
+    .rest-title { font-size: 18px; font-weight: 700; margin: 0; }
+    .rest-add-btn {
+      margin-top: 4px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--violet), var(--accent-2));
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
+    }
+
+
+    .banner {
+      background: rgba(255, 176, 32, 0.12);
+      border: 1px solid rgba(255, 176, 32, 0.45);
+      color: #ffd580; padding: 10px 12px; border-radius: 12px;
+      margin-bottom: 12px; font-size: 13px; display: flex; justify-content: space-between; gap: 8px;
+    }
+
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .ex-brand { display: flex; align-items: center; gap: 12px; }
+    .ex-icon {
+      width: 46px; height: 46px; flex: 0 0 46px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.18), rgba(0, 229, 255, 0.08));
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      display: grid; place-items: center;
+      color: var(--violet-bright);
+    }
+    .ex-icon svg { width: 26px; height: 26px; }
+    .ex-title { font-size: 16px; font-weight: 700; margin: 0 0 3px; }
+    .ex-meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .progress-pill {
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(168, 85, 247, 0.16); color: var(--violet-bright);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+    .prev-hint { font-size: 12px; color: var(--accent); margin-top: 4px; }
+
+
+    .sets { display: grid; gap: 8px; margin-top: 12px; }
+    .set-row {
+      display: grid;
+      grid-template-columns: 34px 1fr 1fr 44px;
+      gap: 6px;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+    }
+    .set-row.is-done { border-color: rgba(168, 85, 247, 0.4); background: rgba(168, 85, 247, 0.09); }
+    .set-num { text-align: center; font-weight: 700; color: var(--muted); }
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .stepper button { padding: 6px 8px; min-width: 32px; }
+    .stepper input {
+      width: 100%; min-width: 0; text-align: center;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 4px; font-size: 14px;
+    }
+    .check-btn { height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 16px; }
+    .check-btn.done {
+      background: linear-gradient(135deg, var(--violet), #7e22ce);
+      color: #fff;
+      border-color: var(--violet-bright);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+    }
+
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .delta-up { color: var(--violet-bright); }
+    .delta-down { color: var(--danger); }
+    .chart-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge.violet { background: rgba(168, 85, 247, 0.18); color: var(--violet-bright); border: 1px solid rgba(168, 85, 247, 0.45); }
+    .badge.warn { background: rgba(255, 176, 32, 0.16); color: var(--warn); border: 1px solid rgba(255, 176, 32, 0.45); }
+    .archive-set { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .archive-pill {
+      font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .archive-pill.done { border-color: rgba(168, 85, 247, 0.55); color: var(--violet-bright); }
+    .archive-pill.missed { border-color: rgba(255, 176, 32, 0.55); color: var(--warn); }
+
+
+    .timer-bar {
+      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 30;
+      background: rgba(19, 26, 38, 0.96);
+      border: 1px solid rgba(168, 85, 247, 0.7);
+      border-radius: 16px; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(168, 85, 247, 0.18);
+    }
+    .timer-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--violet-bright); }
+
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border-top-left-radius: 20px; border-top-right-radius: 20px;
+      border: 1px solid var(--border); padding: 16px;
+    }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 8px 0; }
+    .field-grid input, .field-grid select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 14px;
+    }
+    .edit-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px;
+      background: var(--surface-2);
+    }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .history-entry { font-size: 12px; color: var(--muted); padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <h1>Workout</h1>
+      <div class="actions">
+        <button id="openEditorBtn">Редактор</button>
+        <button id="exportBtn">Экспорт</button>
+        <button id="importBtn">Импорт</button>
+        <input type="file" id="importFile" class="hidden-input" accept="application/json" />
+      </div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </header>
+
+
+  <main>
+    <div id="bannerSlot"></div>
+    <div id="content"></div>
+  </main>
+
+
+  <div class="timer-bar" id="timerBar">
+    <div>
+      <div class="sub" id="timerLabel">Таймер отдыха готов</div>
+      <div class="timer-val" id="timerVal">00:00</div>
+    </div>
+    <div class="actions">
+      <button id="timerAdd30">+30с</button>
+      <button id="timerStopBtn" class="danger">Стоп</button>
+    </div>
+  </div>
+
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalBody"></div>
+  </div>
+
+
+  <script>
+    const KEYS = {
+      meta: 'wt_v2_meta',
+      program: 'wt_v2_program',
+      activeWeek: 'wt_v2_active_week',
+      history: 'wt_v2_history',
+      archive: 'wt_v2_archive',
+      legacyBackup: 'wt_v2_legacy_backup'
+    };
+
+
+    const DEFAULT_PROGRAM = {
+      days: {
+        mon: {
+          title: 'Понедельник', isRestDay: false,
+          exercises: [
+            { id: 'ex_tbar_row', name: 'Т-образный гриф', sets: 4, repsRange: '8-12', restSec: 210 },
+            { id: 'ex_horiz_row', name: 'Горизонтальный блок (широкий хват)', sets: 4, repsRange: '10-12', restSec: 180 },
+            { id: 'ex_bench', name: 'Жим лёжа', sets: 4, repsRange: '6-10', restSec: 240 },
+            { id: 'ex_pullover', name: 'Пуловер с гантелью', sets: 4, repsRange: '12-15', restSec: 120 },
+            { id: 'ex_lat_raise_mon', name: 'Махи в стороны (средняя дельта)', sets: 4, repsRange: '12-15', restSec: 120 }
+          ]
+        },
+        tue: { title: 'Вторник', isRestDay: true, exercises: [] },
+        wed: {
+          title: 'Среда', isRestDay: false,
+          exercises: [
+            { id: 'ex_bar_curl', name: 'Поднятие грифа на бицепс', sets: 4, repsRange: '8-12', restSec: 180 },
+            { id: 'ex_hammer', name: 'Молотки', sets: 4, repsRange: '10-12', restSec: 150 },
+            { id: 'ex_french', name: 'Французский жим', sets: 4, repsRange: '8-12', restSec: 180 },
+            { id: 'ex_tri_pushdown', name: 'Разгибание на трицепс в блоке', sets: 4, repsRange: '10-15', restSec: 150 },
+            { id: 'ex_abs_wed', name: 'Скручивания на пресс', sets: 4, repsRange: '12-15', restSec: 120 }
+          ]
+        },
+        thu: { title: 'Четверг', isRestDay: true, exercises: [] },
+        fri: {
+          title: 'Пятница', isRestDay: false,
+          exercises: [
+            { id: 'ex_inc_db', name: 'Жим с гантелями на наклонной скамье', sets: 4, repsRange: '8-12', restSec: 210 },
+            { id: 'ex_cable_low', name: 'Низ груди в кроссовере', sets: 4, repsRange: '12-15', restSec: 120 },
+            { id: 'ex_vert_pulldown', name: 'Вертикальный блок', sets: 4, repsRange: '8-12', restSec: 180 },
+            { id: 'ex_shrugs', name: 'Шраги', sets: 4, repsRange: '12-15', restSec: 120 },
+            { id: 'ex_lat_raise_fri', name: 'Махи в стороны', sets: 4, repsRange: '12-15', restSec: 120 }
+          ]
+        },
+        sat: {
+          title: 'Суббота', isRestDay: false,
+          exercises: [
+            { id: 'ex_leg_press', name: 'Жим ногами', sets: 4, repsRange: '10-15', restSec: 240 },
+            { id: 'ex_calves', name: 'Икры', sets: 4, repsRange: '15-20', restSec: 120 },
+            { id: 'ex_overhead_tri', name: 'Разгибание из-за головы (трицепс)', sets: 4, repsRange: '10-15', restSec: 150 },
+            { id: 'ex_rev_curl', name: 'Обратный хват на бицепс', sets: 4, repsRange: '10-15', restSec: 150 },
+            { id: 'ex_leg_ext', name: 'Разгибание голени', sets: 3, repsRange: '12-15', restSec: 120 },
+            { id: 'ex_leg_curl', name: 'Сгибание на бицепс бедра', sets: 3, repsRange: '12-15', restSec: 120 },
+            { id: 'ex_abs_sat', name: 'Пресс', sets: 4, repsRange: '12-15', restSec: 120 }
+          ]
+        },
+        sun: { title: 'Воскресенье', isRestDay: true, exercises: [] }
+      }
+    };
+
+
+    const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    const DAY_ORDER = [...DAY_KEYS, 'summary', 'archive', 'all'];
+    const DAY_LABELS = {
+      mon: 'Пн', tue: 'Вт', wed: 'Ср', thu: 'Чт', fri: 'Пт', sat: 'Сб', sun: 'Вс',
+      summary: 'Итоги', archive: 'Архив', all: 'Вся неделя'
+    };
+
+
+    const BANANA_MOON_SVG = `
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
+        <path d="M16.8 3.2C14.1 4.1 12.2 6.8 12.2 10C12.2 14.3 15.7 17.8 20 17.8C20.5 17.8 21 17.7 21.5 17.6C19.9 20.1 17.1 21.8 13.9 21.8C8.9 21.8 4.8 17.7 4.8 12.7C4.8 7.5 9.1 3.3 14.4 3.3C15.2 3.3 16 3.2 16.8 3.2Z"
+              fill="url(#moonGrad)" stroke="#e9d5ff" stroke-width="1.5" stroke-linejoin="round"/>
+        <defs>
+          <linearGradient id="moonGrad" x1="5" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#f3e8ff"/>
+            <stop offset="0.5" stop-color="#c084fc"/>
+            <stop offset="1" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+      </svg>`;
+
+
+    function getExerciseSvg(name = '') {
+      const n = name.toLowerCase();
+      if (n.includes('жим ногами') || n.includes('голени') || n.includes('бедра')) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16"/><path d="M7 18l4-8 4 4 4-9"/><circle cx="19" cy="5" r="1.5"/></svg>`;
+      }
+      if (n.includes('икры')) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4c2.5 2 3.5 6 2 10l-2 6"/><path d="M15 4c2.5 2 3.5 6 2 10l-2 6"/><path d="M6 20h13"/></svg>`;
+      }
+      if (n.includes('махи') || n.includes('дельта') || n.includes('шраги')) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2.2"/><path d="M12 8.5v7"/><path d="M3 13h5M16 13h5"/><path d="M8 12l4 2 4-2"/></svg>`;
+      }
+      if (n.includes('бицепс') || n.includes('молотки') || n.includes('хват')) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18v-4a6 6 0 0 1 12 0v4"/><path d="M4 18h16"/><path d="M14 11c1.8 0 3 1.2 3 3"/></svg>`;
+      }
+      if (n.includes('трицепс') || n.includes('французский') || n.includes('разгибание')) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M7 8l5 6 5-6"/><path d="M5 20h14"/></svg>`;
+      }
+      if (n.includes('пресс') || n.includes('скручивания')) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="4"/><path d="M8 9h8M8 12h8M8 15h8"/></svg>`;
+      }
+      if (n.includes('гриф') || n.includes('блок') || n.includes('тяга')) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M12 7v8"/><path d="M7 15h10"/><circle cx="5" cy="7" r="1.5"/><circle cx="19" cy="7" r="1.5"/></svg>`;
+      }
+      if (n.includes('кроссовер') || n.includes('пуловер')) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l8 8 8-8"/><circle cx="4" cy="6" r="1.5"/><circle cx="20" cy="6" r="1.5"/><path d="M12 14v5"/></svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M6 7v10M18 7v10M21 10v4"/><path d="M6 12h12"/></svg>`;
+    }
+
+
+    let state = { meta: null, program: null, activeWeek: null, history: null, archive: null, warning: '' };
+
+
+    function safeParse(raw) { try { return JSON.parse(raw); } catch { return null; } }
+    function toLocalISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function todayISO() { return toLocalISO(new Date()); }
+    function formatRuDate(iso) {
+      if (!iso || !iso.includes('-')) return iso || '';
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+
+    // Автоматический расчёт дат текущей календарной недели (Пн–Вс)
+    function computeCurrentWeekDates() {
+      const now = new Date();
+      const jsDay = now.getDay(); // 0 = Вс, 1 = Пн ... 6 = Сб
+      const diffToMon = jsDay === 0 ? -6 : 1 - jsDay;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+      const map = {};
+      DAY_KEYS.forEach((k, idx) => {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
+        map[k] = toLocalISO(d);
+      });
+      return map;
+    }
+
+
+    function getTodayDayKey() {
+      const map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      return map[new Date().getDay()] || 'mon';
+    }
+
+
+    function syncAutoWeekDates(force = false) {
+      const autoDates = computeCurrentWeekDates();
+      const currentWeekId = autoDates.mon;
+      if (!state.meta.dayDates) state.meta.dayDates = {};
+      if (force || state.meta.autoWeekStart !== currentWeekId) {
+        state.meta.autoWeekStart = currentWeekId;
+        state.meta.dayDates = { ...autoDates };
+      } else {
+        for (const k of DAY_KEYS) {
+          if (!state.meta.dayDates[k]) state.meta.dayDates[k] = autoDates[k];
+        }
+      }
+    }
+
+
+    function slugId(dayKey, name) {
+      const base = (name || 'ex').toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '_').slice(0, 24);
+      return `ex_${dayKey}_${base || 'item'}`;
+    }
+    function cloneDefaultProgram() { return JSON.parse(JSON.stringify(DEFAULT_PROGRAM)); }
+
+
+    function initStorage() {
+      const meta = safeParse(localStorage.getItem(KEYS.meta));
+      if (meta && meta.schemaVersion === 2) {
+        state.meta = meta;
+        state.program = safeParse(localStorage.getItem(KEYS.program)) || cloneDefaultProgram();
+        state.activeWeek = safeParse(localStorage.getItem(KEYS.activeWeek)) || {};
+        state.history = safeParse(localStorage.getItem(KEYS.history)) || {};
+        state.archive = safeParse(localStorage.getItem(KEYS.archive)) || [];
+        syncAutoWeekDates(false);
+        persistAll();
+        return;
+      }
+
+
+      const legacyKeys = ['workout_tracker_v1', 'workout_tracker_state', 'workout_data'];
+      let legacyRaw = null, matchedKey = null;
+      for (const k of legacyKeys) {
+        const val = localStorage.getItem(k);
+        if (val) { legacyRaw = val; matchedKey = k; break; }
+      }
+
+
+      const program = cloneDefaultProgram();
+      const activeWeek = {};
+      if (legacyRaw) {
+        localStorage.setItem(KEYS.legacyBackup, JSON.stringify({ key: matchedKey, raw: legacyRaw, migratedAt: new Date().toISOString() }));
+        const parsed = safeParse(legacyRaw);
+        if (parsed && typeof parsed === 'object') {
+          for (const dayKey of DAY_KEYS) {
+            const daySets = parsed[dayKey] || parsed.days?.[dayKey];
+            if (!daySets) continue;
+            activeWeek[dayKey] = {};
+            program.days[dayKey].exercises.forEach((ex, idx) => {
+              const entry = Array.isArray(daySets) ? daySets[idx] : daySets[ex.id];
+              if (entry && Array.isArray(entry.sets)) activeWeek[dayKey][ex.id] = entry.sets;
+            });
+          }
+        } else {
+          state.warning = 'Старые данные v1 повреждены — загружена базовая программа, бэкап сохранён в wt_v2_legacy_backup.';
+        }
+      }
+
+
+      state.meta = {
+        schemaVersion: 2,
+        activeTab: getTodayDayKey(),
+        weightStep: 2.5,
+        chartMetric: 'tonnage',
+        dayDates: {},
+        timer: { running: false, endsAt: null, exerciseId: null, sound: true, vibration: true }
+      };
+      syncAutoWeekDates(true);
+      state.program = program;
+      state.activeWeek = activeWeek;
+      state.history = {};
+      state.archive = [];
+      persistAll();
+    }
+
+
+    function persistAll() {
+      localStorage.setItem(KEYS.meta, JSON.stringify(state.meta));
+      localStorage.setItem(KEYS.program, JSON.stringify(state.program));
+      localStorage.setItem(KEYS.activeWeek, JSON.stringify(state.activeWeek));
+      localStorage.setItem(KEYS.history, JSON.stringify(state.history));
+      localStorage.setItem(KEYS.archive, JSON.stringify(state.archive));
+    }
+
+
+    function getDayDate(dayKey) { return state.meta.dayDates?.[dayKey] || computeCurrentWeekDates()[dayKey] || todayISO(); }
+    function setDayDate(dayKey, dateStr) {
+      if (!state.meta.dayDates) state.meta.dayDates = {};
+      state.meta.dayDates[dayKey] = dateStr || computeCurrentWeekDates()[dayKey];
+      persistAll();
+    }
+
+
+    function ensureExerciseSets(dayKey, ex) {
+      if (!state.activeWeek[dayKey]) state.activeWeek[dayKey] = {};
+      const current = state.activeWeek[dayKey][ex.id] || [];
+      const arr = [];
+      for (let i = 0; i < ex.sets; i++) {
+        arr.push({ weight: current[i]?.weight ?? '', reps: current[i]?.reps ?? '', done: Boolean(current[i]?.done) });
+      }
+      state.activeWeek[dayKey][ex.id] = arr;
+      return arr;
+    }
+
+
+    function addExerciseSet(dayKey, ex) {
+      const sets = ensureExerciseSets(dayKey, ex);
+      const prevWeight = sets.length ? sets[sets.length - 1].weight : '';
+      ex.sets = (parseInt(ex.sets, 10) || 0) + 1;
+      sets.push({ weight: prevWeight, reps: '', done: false });
+      persistAll();
+      render();
+    }
+
+
+    function getLastSessionHint(exId) {
+      const list = state.history[exId];
+      if (!Array.isArray(list) || !list.length) return null;
+      const last = list[list.length - 1];
+      const parts = (last.sets || []).map((s, i) => `#${i + 1}: ${s.weight || '—'}кг×${s.reps || '—'}`);
+      return `${formatRuDate(last.date)} · ${parts.join(', ')}`;
+    }
+
+
+    function startTimer(seconds, label) {
+      state.meta.timer.running = true;
+      state.meta.timer.endsAt = Date.now() + seconds * 1000;
+      state.meta.timer.label = label || 'Отдых';
+      persistAll();
+      tickTimer();
+    }
+
+
+    function stopTimer(alarm = false) {
+      state.meta.timer.running = false;
+      state.meta.timer.endsAt = null;
+      persistAll();
+      if (alarm) {
+        if (state.meta.timer.vibration && navigator.vibrate) navigator.vibrate([250, 120, 250]);
+        if (state.meta.timer.sound) {
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = 880;
+            osc.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.25);
+          } catch {}
+        }
+      }
+      tickTimer();
+    }
+
+
+    function tickTimer() {
+      const t = state.meta.timer;
+      const valEl = document.getElementById('timerVal');
+      const lblEl = document.getElementById('timerLabel');
+      if (!t.running || !t.endsAt) {
+        valEl.textContent = '00:00';
+        lblEl.textContent = 'Таймер отдыха готов';
+        return;
+      }
+      const remSec = Math.ceil((t.endsAt - Date.now()) / 1000);
+      if (remSec <= 0) { stopTimer(true); return; }
+      const m = String(Math.floor(remSec / 60)).padStart(2, '0');
+      const s = String(remSec % 60).padStart(2, '0');
+      valEl.textContent = `${m}:${s}`;
+      lblEl.textContent = `Отдых: ${t.label || 'подход'}`;
+    }
+
+
+    function buildSessionSnapshot(dayKey, reason = 'completed') {
+      const day = state.program.days[dayKey];
+      const date = getDayDate(dayKey);
+      const exercises = day.exercises.map(ex => {
+        const sets = ensureExerciseSets(dayKey, ex);
+        const doneCount = sets.filter(s => s.done).length;
+        return {
+          id: ex.id, name: ex.name, targetSets: ex.sets, repsRange: ex.repsRange, restSec: ex.restSec,
+          doneCount, incomplete: doneCount < ex.sets, sets: JSON.parse(JSON.stringify(sets))
+        };
+      });
+      const totalSets = exercises.reduce((acc, e) => acc + e.targetSets, 0);
+      const doneSets = exercises.reduce((acc, e) => acc + e.doneCount, 0);
+      return {
+        id: `sess_${Date.now().toString(36)}_${dayKey}`, date, dayKey, dayTitle: day.title,
+        reason, totalSets, doneSets, hasIncomplete: doneSets < totalSets, exercises
+      };
+    }
+
+
+    function finishDayToArchive(dayKey) {
+      const day = state.program.days[dayKey];
+      if (!day || day.isRestDay) return;
+      const snapshot = buildSessionSnapshot(dayKey, 'completed');
+      state.archive.unshift(snapshot);
+      for (const ex of day.exercises) {
+        const sets = ensureExerciseSets(dayKey, ex);
+        const hasData = sets.some(s => s.done || s.weight !== '' || s.reps !== '');
+        if (hasData) {
+          if (!state.history[ex.id]) state.history[ex.id] = [];
+          state.history[ex.id].push({ date: snapshot.date, sets: JSON.parse(JSON.stringify(sets)) });
+        }
+        state.activeWeek[dayKey][ex.id] = sets.map(s => ({ weight: s.weight, reps: '', done: false }));
+      }
+      persistAll();
+      render();
+      alert(snapshot.hasIncomplete
+        ? `Сохранено в архив (${snapshot.doneSets}/${snapshot.totalSets} подходов). Недоделанные подходы подсвечены.`
+        : 'Тренировка полностью завершена и сохранена в архив.');
+    }
+
+
+    function enableWorkoutOnRestDay(dayKey) {
+      const day = state.program.days[dayKey];
+      if (!day) return;
+      day.isRestDay = false;
+      if (!day.exercises.length) {
+        day.exercises.push({
+          id: `${slugId(dayKey, 'ex')}_${Date.now().toString(36)}`,
+          name: 'Новое упражнение',
+          sets: 4,
+          repsRange: '8-12',
+          restSec: 180
+        });
+      }
+      persistAll();
+      render();
+      openEditorModal();
+    }
+
+
+    function replaceDayWorkout(dayKey, mode, sourceDayKey) {
+      const day = state.program.days[dayKey];
+      if (!day) return;
+      const snapshot = buildSessionSnapshot(dayKey, 'replaced');
+      if (snapshot.exercises.some(e => e.sets.some(s => s.done || s.weight !== '' || s.reps !== ''))) {
+        state.archive.unshift(snapshot);
+      }
+      if (mode === 'clear') { day.isRestDay = false; day.exercises = []; state.activeWeek[dayKey] = {}; }
+      else if (mode === 'rest') { day.isRestDay = true; day.exercises = []; state.activeWeek[dayKey] = {}; }
+      else if (mode === 'copy' && sourceDayKey && state.program.days[sourceDayKey]) {
+        const src = state.program.days[sourceDayKey];
+        day.isRestDay = src.isRestDay;
+        day.exercises = src.exercises.map((ex, i) => ({ ...ex, id: `${ex.id}_copy_${i}_${Date.now().toString(36).slice(-3)}` }));
+        state.activeWeek[dayKey] = {};
+      } else if (mode === 'default') {
+        const def = cloneDefaultProgram().days[dayKey];
+        day.isRestDay = def.isRestDay; day.exercises = def.exercises; state.activeWeek[dayKey] = {};
+      }
+      persistAll(); closeModal(); render();
+    }
+
+
+    function restoreArchiveToActive(sessionId) {
+      const sess = state.archive.find(s => s.id === sessionId);
+      if (!sess) return;
+      const dayKey = sess.dayKey || 'mon';
+      const day = state.program.days[dayKey];
+      if (!day) return;
+      day.isRestDay = false;
+      day.exercises = sess.exercises.map(e => ({ id: e.id, name: e.name, sets: e.targetSets, repsRange: e.repsRange, restSec: e.restSec }));
+      state.activeWeek[dayKey] = {};
+      sess.exercises.forEach(e => { state.activeWeek[dayKey][e.id] = JSON.parse(JSON.stringify(e.sets)); });
+      setDayDate(dayKey, sess.date);
+      state.meta.activeTab = dayKey;
+      persistAll(); closeModal(); render();
+    }
+
+
+    function renderTabs() {
+      const tabsEl = document.getElementById('tabs');
+      tabsEl.innerHTML = '';
+      for (const key of DAY_ORDER) {
+        const btn = document.createElement('button');
+        btn.className = `tab ${state.meta.activeTab === key ? 'active' : ''}`;
+        const suffix = key === 'archive' && state.archive?.length ? ` (${state.archive.length})` : '';
+        btn.textContent = DAY_LABELS[key] + suffix;
+        btn.onclick = () => { state.meta.activeTab = key; persistAll(); render(); };
+        tabsEl.appendChild(btn);
+      }
+    }
+
+
+    function renderDayToolbar(dayKey) {
+      const day = state.program.days[dayKey];
+      const box = document.createElement('div');
+      box.className = 'day-toolbar';
+      const dateVal = getDayDate(dayKey);
+      const top = document.createElement('div');
+      top.className = 'day-toolbar-top';
+      top.innerHTML = `
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2 style="margin:0;font-size:20px">${day.title}</h2>
+            <span class="auto-date-pill">📅 ${formatRuDate(dateVal)}</span>
+          </div>
+          <div class="sub" style="margin-top:4px">${day.isRestDay ? 'День отдыха · дата проставлена автоматически' : `Упражнений: ${day.exercises.length}`}</div>
+        </div>`;
+      const rightActions = document.createElement('div');
+      rightActions.className = 'actions';
+      const replaceBtn = document.createElement('button');
+      replaceBtn.className = 'warn';
+      replaceBtn.textContent = 'Меню / Заменить день';
+      replaceBtn.onclick = () => openReplaceDayModal(dayKey);
+      rightActions.appendChild(replaceBtn);
+      if (!day.isRestDay) {
+        const finishBtn = document.createElement('button');
+        finishBtn.className = 'violet';
+        finishBtn.textContent = 'В архив';
+        finishBtn.onclick = () => finishDayToArchive(dayKey);
+        rightActions.appendChild(finishBtn);
+      }
+      top.appendChild(rightActions);
+      box.appendChild(top);
+
+
+      const controls = document.createElement('div');
+      controls.className = 'day-controls';
+      const daySelect = document.createElement('select');
+      for (const k of DAY_KEYS) {
+        const opt = document.createElement('option');
+        opt.value = k; opt.textContent = state.program.days[k].title;
+        if (k === dayKey) opt.selected = true;
+        daySelect.appendChild(opt);
+      }
+      daySelect.onchange = () => { state.meta.activeTab = daySelect.value; persistAll(); render(); };
+
+
+      const dateInput = document.createElement('input');
+      dateInput.type = 'date'; dateInput.value = dateVal;
+      dateInput.onchange = () => { setDayDate(dayKey, dateInput.value); render(); };
+
+
+      controls.append(
+        Object.assign(document.createElement('span'), { className: 'sub', textContent: 'День:' }),
+        daySelect,
+        Object.assign(document.createElement('span'), { className: 'sub', textContent: 'Дата:' }),
+        dateInput
+      );
+      box.appendChild(controls);
+      return box;
+    }
+
+
+    function renderDaySection(dayKey) {
+      const day = state.program.days[dayKey];
+      const wrap = document.createElement('div');
+      wrap.appendChild(renderDayToolbar(dayKey));
+
+
+      if (day.isRestDay) {
+        const restCard = document.createElement('div');
+        restCard.className = 'rest-card';
+        restCard.innerHTML = `
+          <div class="moon-wrap">${BANANA_MOON_SVG}</div>
+          <div class="rest-title">Сегодня тренировок нет</div>
+          <div class="sub">${day.title} · ${formatRuDate(getDayDate(dayKey))}</div>
+          <button class="rest-add-btn" id="restAddWorkoutBtn">
+            <span style="font-size:18px;line-height:1">+</span>
+            <span>Добавить тренировку</span>
+          </button>`;
+        restCard.querySelector('#restAddWorkoutBtn').onclick = () => enableWorkoutOnRestDay(dayKey);
+        wrap.appendChild(restCard);
+        return wrap;
+      }
+
+
+      const step = state.meta.weightStep || 2.5;
+      for (const ex of day.exercises) {
+        const sets = ensureExerciseSets(dayKey, ex);
+        const doneCount = sets.filter(s => s.done).length;
+        const hint = getLastSessionHint(ex.id);
+        const card = document.createElement('div');
+        card.className = 'card';
+
+
+        const restBtn = document.createElement('button');
+        restBtn.textContent = `⏱ ${Math.round(ex.restSec / 60 * 10) / 10}м`;
+        restBtn.onclick = () => startTimer(ex.restSec, ex.name);
+
+
+        const histBtn = document.createElement('button');
+        histBtn.textContent = 'История';
+        histBtn.onclick = () => openHistoryModal(ex);
+
+
+        const head = document.createElement('div');
+        head.className = 'card-head';
+        head.innerHTML = `
+          <div class="ex-brand">
+            <div class="ex-icon">${getExerciseSvg(ex.name)}</div>
+            <div>
+              <div class="ex-title">${ex.name}</div>
+              <div class="ex-meta">
+                <span>${ex.sets} подх. × ${ex.repsRange} повт.</span>
+                <span class="progress-pill">${doneCount}/${ex.sets}</span>
+              </div>
+              ${hint ? `<div class="prev-hint">Прошлый раз: ${hint}</div>` : ''}
+            </div>
+          </div>
+          <div class="actions"></div>`;
+        head.querySelector('.actions').append(restBtn, histBtn);
+        card.appendChild(head);
+
+
+        const setsBox = document.createElement('div');
+        setsBox.className = 'sets';
+        sets.forEach((s, idx) => {
+          const row = document.createElement('div');
+          row.className = `set-row ${s.done ? 'is-done' : ''}`;
+
+
+          const num = document.createElement('div');
+          num.className = 'set-num'; num.textContent = idx + 1;
+
+
+          const wWrap = document.createElement('div');
+          wWrap.className = 'stepper';
+          const wMinus = document.createElement('button'); wMinus.textContent = '−';
+          const wInput = document.createElement('input');
+          wInput.type = 'number'; wInput.step = '0.5'; wInput.placeholder = 'кг'; wInput.value = s.weight;
+          const wPlus = document.createElement('button'); wPlus.textContent = '+';
+          wMinus.onclick = () => { s.weight = Math.max(0, (parseFloat(s.weight) || 0) - step); persistAll(); render(); };
+          wPlus.onclick = () => { s.weight = (parseFloat(s.weight) || 0) + step; persistAll(); render(); };
+          wInput.onchange = () => { s.weight = wInput.value === '' ? '' : parseFloat(wInput.value); persistAll(); };
+          wWrap.append(wMinus, wInput, wPlus);
+
+
+          const rWrap = document.createElement('div');
+          rWrap.className = 'stepper';
+          const rInput = document.createElement('input');
+          rInput.type = 'number'; rInput.placeholder = 'повт'; rInput.value = s.reps;
+          rInput.onchange = () => { s.reps = rInput.value === '' ? '' : parseInt(rInput.value, 10); persistAll(); };
+          rWrap.append(rInput);
+
+
+          const chk = document.createElement('button');
+          chk.className = `check-btn ${s.done ? 'done' : ''}`;
+          chk.textContent = s.done ? '✓' : '○';
+          chk.onclick = () => {
+            s.done = !s.done; persistAll();
+            if (s.done) startTimer(ex.restSec, ex.name);
+            render();
+          };
+
+
+          row.append(num, wWrap, rWrap, chk);
+          setsBox.appendChild(row);
+        });
+        card.appendChild(setsBox);
+
+
+        const addSetBtn = document.createElement('button');
+        addSetBtn.className = 'add-set-btn';
+        addSetBtn.innerHTML = '<span>+</span><span>Добавить подход</span>';
+        addSetBtn.onclick = () => addExerciseSet(dayKey, ex);
+        card.appendChild(addSetBtn);
+
+
+        wrap.appendChild(card);
+      }
+      return wrap;
+    }
+
+
+    // Собираем точки роста для графика "как у биткоина"
+    function buildGrowthSeries(metric) {
+      const points = [];
+      if (metric === 'tonnage') {
+        // Сначала из архива (хронологически)
+        const archChrono = [...(state.archive || [])].reverse();
+        archChrono.forEach(sess => {
+          let vol = 0;
+          (sess.exercises || []).forEach(ex => {
+            (ex.sets || []).forEach(s => {
+              const w = parseFloat(s.weight) || 0;
+              const r = parseFloat(s.reps) || 0;
+              if (s.done || (w > 0 && r > 0)) vol += w * r;
+            });
+          });
+          if (vol > 0) points.push({ label: formatRuDate(sess.date).slice(0, 5), value: Math.round(vol) });
+        });
+        // Добавляем текущую активную неделю по дням, где уже есть цифры
+        DAY_KEYS.forEach(k => {
+          const day = state.program.days[k];
+          if (!day || day.isRestDay) return;
+          let vol = 0;
+          day.exercises.forEach(ex => {
+            const sets = state.activeWeek[k]?.[ex.id] || [];
+            sets.forEach(s => {
+              const w = parseFloat(s.weight) || 0;
+              const r = parseFloat(s.reps) || 0;
+              if (w > 0 && r > 0) vol += w * r;
+            });
+          });
+          if (vol > 0) points.push({ label: `${DAY_LABELS[k]} ${formatRuDate(getDayDate(k)).slice(0, 5)}`, value: Math.round(vol) });
+        });
+      } else {
+        // Выбранное упражнение: максимальный вес за сессию
+        const list = state.history[metric] || [];
+        list.forEach(entry => {
+          const maxW = Math.max(0, ...(entry.sets || []).map(s => parseFloat(s.weight) || 0));
+          if (maxW > 0) points.push({ label: formatRuDate(entry.date).slice(0, 5), value: maxW });
+        });
+        // Плюс текущий активный вес из недели
+        DAY_KEYS.forEach(k => {
+          const sets = state.activeWeek[k]?.[metric] || [];
+          const maxW = Math.max(0, ...sets.map(s => parseFloat(s.weight) || 0));
+          if (maxW > 0) points.push({ label: 'Сейчас', value: maxW });
+        });
+      }
+      return points;
+    }
+
+
+    function renderCryptoStyleChart(points, unit) {
+      if (!points.length) {
+        return `<div class="sub" style="padding:24px 8px;text-align:center">Заполни веса и повторения в тренировках — здесь появится линия роста прогресса.</div>`;
+      }
+      const w = 640, h = 210, padL = 44, padR = 16, padT = 18, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const vals = points.map(p => p.value);
+      let minV = Math.min(...vals);
+      let maxV = Math.max(...vals);
+      if (minV === maxV) { minV = Math.max(0, minV * 0.9); maxV = maxV * 1.1 || 10; }
+      const span = maxV - minV || 1;
+
+
+      const coords = points.map((p, i) => {
+        const x = points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+        const y = padT + plotH - ((p.value - minV) / span) * plotH;
+        return { x, y, ...p };
+      });
+
+
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+      const areaPath = coords.length > 1
+        ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+        : '';
+
+
+      const gridLines = [0, 0.5, 1].map(t => {
+        const y = padT + plotH * t;
+        const val = Math.round(maxV - span * t);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#27354d" stroke-dasharray="3 3" />
+          <text x="${padL - 6}" y="${y + 4}" fill="#8fa1bf" font-size="11" text-anchor="end">${val}</text>`;
+      }).join('');
+
+
+      const dots = coords.map(c => `
+        <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#c084fc" stroke="#0b0f17" stroke-width="2" />
+        <text x="${c.x}" y="${h - 8}" fill="#8fa1bf" font-size="10" text-anchor="middle">${c.label}</text>
+      `).join('');
+
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
+          <defs>
+            <linearGradient id="btcArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.42"/>
+              <stop offset="100%" stop-color="#a855f7" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          ${areaPath ? `<path d="${areaPath}" fill="url(#btcArea)" />` : ''}
+          ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#c084fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          ${dots}
+        </svg>
+        <div class="sub" style="text-align:right;margin-top:4px">Единица измерения: ${unit}</div>`;
+    }
+
+
+    function renderSummaryView() {
+      const wrap = document.createElement('div');
+      const allExercises = [];
+      DAY_KEYS.forEach(k => (state.program.days[k]?.exercises || []).forEach(ex => allExercises.push(ex)));
+
+
+      const metric = state.meta.chartMetric || 'tonnage';
+      const unit = metric === 'tonnage' ? 'кг (тоннаж)' : 'кг (макс. вес)';
+      const points = buildGrowthSeries(metric);
+
+
+      const firstVal = points.length ? points[0].value : 0;
+      const lastVal = points.length ? points[points.length - 1].value : 0;
+      const pct = firstVal > 0 ? (((lastVal - firstVal) / firstVal) * 100).toFixed(1) : '0.0';
+      const isUp = parseFloat(pct) >= 0;
+
+
+      // Подсчёт выполненных подходов за текущую неделю
+      let weekDone = 0, weekTotal = 0;
+      DAY_KEYS.forEach(k => {
+        const d = state.program.days[k];
+        if (!d || d.isRestDay) return;
+        d.exercises.forEach(ex => {
+          const sets = ensureExerciseSets(k, ex);
+          weekTotal += sets.length;
+          weekDone += sets.filter(s => s.done).length;
+        });
+      });
+
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-head">
+          <div>
+            <h2 style="margin:0;font-size:20px">Итоги недели и рост</h2>
+            <div class="sub">Неделя с ${formatRuDate(getDayDate('mon'))} по ${formatRuDate(getDayDate('sun'))}</div>
+          </div>
+          <select id="metricSelect">
+            <option value="tonnage" ${metric === 'tonnage' ? 'selected' : ''}>Общий тоннаж (кг)</option>
+            ${allExercises.map(ex => `<option value="${ex.id}" ${metric === ex.id ? 'selected' : ''}>${ex.name}</option>`).join('')}
+          </select>
+        </div>
+
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="sub">Текущий показатель</div>
+            <div class="kpi-val">${lastVal} <span class="sub">${metric === 'tonnage' ? 'кг' : 'кг'}</span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="sub">Рост курса</div>
+            <div class="kpi-val ${isUp ? 'delta-up' : 'delta-down'}">${isUp ? '▲ +' : '▼ '}${pct}%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="sub">Подходы недели</div>
+            <div class="kpi-val">${weekDone}/${weekTotal}</div>
+          </div>
+        </div>
+
+
+        <div class="chart-box">${renderCryptoStyleChart(points, unit)}</div>`;
+
+
+      card.querySelector('#metricSelect').onchange = (e) => {
+        state.meta.chartMetric = e.target.value;
+        persistAll();
+        render();
+      };
+      wrap.appendChild(card);
+      return wrap;
+    }
+
+
+    function renderArchiveView() {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<div class="card"><h2 style="margin:0 0 4px">Архив тренировок</h2><div class="sub">Смотри веса, повторения и что не доделал в конкретный день.</div></div>`;
+      if (!state.archive?.length) {
+        wrap.innerHTML += `<div class="card"><div class="sub">Архив пока пуст. Нажми «В архив» в конце тренировки — сессия сохранится со статусом подходов.</div></div>`;
+        return wrap;
+      }
+      for (const sess of state.archive) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const badge = sess.hasIncomplete
+          ? `<span class="badge warn">Не доделано: ${sess.doneSets}/${sess.totalSets}</span>`
+          : `<span class="badge violet">Выполнено: ${sess.doneSets}/${sess.totalSets}</span>`;
+
+
+        const head = document.createElement('div');
+        head.className = 'card-head';
+        head.innerHTML = `
+          <div>
+            <div class="ex-title">${formatRuDate(sess.date)} · ${sess.dayTitle}</div>
+            <div class="ex-meta">${sess.reason === 'replaced' ? 'Снимок перед заменой дня' : 'Завершённая сессия'}</div>
+          </div>
+          <div class="actions">${badge}</div>`;
+        const restoreBtn = document.createElement('button');
+        restoreBtn.textContent = 'Вернуть в активный день';
+        restoreBtn.onclick = () => restoreArchiveToActive(sess.id);
+        head.querySelector('.actions').appendChild(restoreBtn);
+        card.appendChild(head);
+
+
+        for (const ex of sess.exercises || []) {
+          const exBlock = document.createElement('div');
+          exBlock.style.marginTop = '10px';
+          const exBadge = ex.incomplete
+            ? `<span class="badge warn">не доделано (${ex.doneCount}/${ex.targetSets})</span>`
+            : `<span class="badge violet">ок</span>`;
+          exBlock.innerHTML = `<div class="row" style="margin-top:0"><div class="ex-icon" style="width:30px;height:30px;border-radius:9px">${getExerciseSvg(ex.name)}</div><strong>${ex.name}</strong> ${exBadge}</div>`;
+          const pills = document.createElement('div');
+          pills.className = 'archive-set';
+          (ex.sets || []).forEach((s, i) => {
+            const pill = document.createElement('div');
+            pill.className = `archive-pill ${s.done ? 'done' : 'missed'}`;
+            const w = s.weight !== '' && s.weight != null ? `${s.weight}кг` : '—кг';
+            const r = s.reps !== '' && s.reps != null ? `${s.reps} повт.` : '— повт.';
+            pill.textContent = `#${i + 1}: ${w} × ${r} ${s.done ? '✓' : '!'}`;
+            pills.appendChild(pill);
+          });
+          exBlock.appendChild(pills);
+          card.appendChild(exBlock);
+        }
+        wrap.appendChild(card);
+      }
+      return wrap;
+    }
+
+
+    function render() {
+      renderTabs();
+      const bannerSlot = document.getElementById('bannerSlot');
+      bannerSlot.innerHTML = state.warning
+        ? `<div class="banner"><span>${state.warning}</span><button onclick="state.warning='';render();">OK</button></div>`
+        : '';
+      const content = document.getElementById('content');
+      content.innerHTML = '';
+      const tab = state.meta.activeTab;
+      if (tab === 'summary') content.appendChild(renderSummaryView());
+      else if (tab === 'archive') content.appendChild(renderArchiveView());
+      else if (tab === 'all') { for (const k of DAY_KEYS) content.appendChild(renderDaySection(k)); }
+      else content.appendChild(renderDaySection(tab));
+      tickTimer();
+    }
+
+
+    function openReplaceDayModal(dayKey) {
+      const day = state.program.days[dayKey];
+      const modal = document.getElementById('modalBody');
+      modal.innerHTML = `
+        <div class="card-head">
+          <h3 style="margin:0">Заменить тренировку: ${day.title}</h3>
+          <button id="closeModal">Закрыть</button>
+        </div>
+        <div class="sub" style="margin-top:6px">Текущие заполненные веса перед заменой сохранятся в Архив.</div>
+        <div class="card" style="margin-top:12px">
+          <div class="ex-title">Скопировать другой день недели</div>
+          <div class="row">
+            <select id="copySourceSelect">
+              ${DAY_KEYS.map(k => `<option value="${k}">${state.program.days[k].title}</option>`).join('')}
+            </select>
+            <button id="copyDayBtn" class="primary">Заменить этим днём</button>
+          </div>
+        </div>
+        <div class="row">
+          <button id="clearDayBtn" class="warn">Очистить и собрать с нуля</button>
+          <button id="defaultDayBtn">Вернуть базу этого дня</button>
+          <button id="restDayBtn" class="danger">Сделать днём отдыха</button>
+        </div>`;
+      document.getElementById('copyDayBtn').onclick = () => replaceDayWorkout(dayKey, 'copy', document.getElementById('copySourceSelect').value);
+      document.getElementById('clearDayBtn').onclick = () => replaceDayWorkout(dayKey, 'clear');
+      document.getElementById('defaultDayBtn').onclick = () => replaceDayWorkout(dayKey, 'default');
+      document.getElementById('restDayBtn').onclick = () => replaceDayWorkout(dayKey, 'rest');
+      document.getElementById('closeModal').onclick = closeModal;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+
+    function openHistoryModal(ex) {
+      const modal = document.getElementById('modalBody');
+      const entries = (state.history[ex.id] || []).slice().reverse();
+      modal.innerHTML = `
+        <div class="card-head">
+          <h3 style="margin:0">История: ${ex.name}</h3>
+          <button id="closeModal">Закрыть</button>
+        </div>
+        <div style="margin-top:12px">
+          ${entries.length ? entries.map(e => `
+            <div class="history-entry">
+              <strong>${formatRuDate(e.date)}</strong>: ${(e.sets || []).map((s, i) => `#${i+1} ${s.weight || '—'}кг×${s.reps || '—'}`).join(' · ')}
+            </div>
+          `).join('') : '<div class="sub">Записей пока нет. Нажми «В архив», чтобы сохранить сессию.</div>'}
+        </div>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+      document.getElementById('closeModal').onclick = closeModal;
+    }
+
+
+    function openEditorModal() {
+      const dayKey = DAY_KEYS.includes(state.meta.activeTab) ? state.meta.activeTab : 'mon';
+      const day = state.program.days[dayKey];
+      const modal = document.getElementById('modalBody');
+      modal.innerHTML = `
+        <div class="card-head">
+          <h3 style="margin:0">Редактор: ${day.title}</h3>
+          <button id="closeModal">Закрыть</button>
+        </div>
+        <div class="row">
+          <label class="sub"><input type="checkbox" id="restToggle" ${day.isRestDay ? 'checked' : ''} /> День отдыха</label>
+          <button id="addExBtn" class="primary">+ Упражнение</button>
+          <button id="resetDefaultBtn" class="danger">Сброс всей недели к базе</button>
+        </div>
+        <div id="editList" style="margin-top:12px"></div>`;
+      const listEl = document.getElementById('editList');
+      day.exercises.forEach((ex, idx) => {
+        const item = document.createElement('div');
+        item.className = 'edit-item';
+        item.innerHTML = `
+          <div class="field-grid">
+            <input data-f="name" value="${ex.name.replace(/"/g, '&quot;')}" placeholder="Название" />
+            <input data-f="sets" type="number" min="1" max="15" value="${ex.sets}" placeholder="Подходы" />
+            <input data-f="repsRange" value="${ex.repsRange}" placeholder="Повторы (8-12)" />
+            <input data-f="restSec" type="number" min="15" step="15" value="${ex.restSec}" placeholder="Отдых (сек)" />
+          </div>
+          <div class="row">
+            <button data-act="up">↑</button>
+            <button data-act="down">↓</button>
+            <button data-act="del" class="danger">Удалить</button>
+          </div>`;
+        item.querySelectorAll('input').forEach(inp => {
+          inp.onchange = () => {
+            const f = inp.dataset.f;
+            if (f === 'name') ex.name = inp.value.trim() || ex.name;
+            if (f === 'sets') ex.sets = Math.max(1, parseInt(inp.value, 10) || 1);
+            if (f === 'repsRange') ex.repsRange = inp.value.trim() || '8-12';
+            if (f === 'restSec') ex.restSec = Math.max(15, parseInt(inp.value, 10) || 120);
+            persistAll(); render();
+          };
+        });
+        item.querySelector('[data-act="up"]').onclick = () => { if (idx > 0) { [day.exercises[idx-1], day.exercises[idx]] = [day.exercises[idx], day.exercises[idx-1]]; persistAll(); openEditorModal(); render(); } };
+        item.querySelector('[data-act="down"]').onclick = () => { if (idx < day.exercises.length - 1) { [day.exercises[idx+1], day.exercises[idx]] = [day.exercises[idx], day.exercises[idx+1]]; persistAll(); openEditorModal(); render(); } };
+        item.querySelector('[data-act="del"]').onclick = () => { day.exercises.splice(idx, 1); persistAll(); openEditorModal(); render(); };
+        listEl.appendChild(item);
+      });
+      document.getElementById('restToggle').onchange = (e) => { day.isRestDay = e.target.checked; persistAll(); render(); };
+      document.getElementById('addExBtn').onclick = () => {
+        const name = 'Новое упражнение';
+        day.isRestDay = false;
+        day.exercises.push({ id: `${slugId(dayKey, name)}_${Date.now().toString(36)}`, name, sets: 4, repsRange: '8-12', restSec: 180 });
+        persistAll(); openEditorModal(); render();
+      };
+      document.getElementById('resetDefaultBtn').onclick = () => {
+        if (confirm('Вернуть исходную недельную программу? Архив и история весов сохранятся.')) {
+          state.program = cloneDefaultProgram(); syncAutoWeekDates(true); persistAll(); closeModal(); render();
+        }
+      };
+      document.getElementById('closeModal').onclick = closeModal;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    document.getElementById('modalBackdrop').onclick = (e) => { if (e.target.id === 'modalBackdrop') closeModal(); };
+    document.getElementById('openEditorBtn').onclick = openEditorModal;
+    document.getElementById('timerAdd30').onclick = () => {
+      const base = state.meta.timer.running && state.meta.timer.endsAt ? state.meta.timer.endsAt : Date.now();
+      state.meta.timer.running = true; state.meta.timer.endsAt = base + 30000; persistAll(); tickTimer();
+    };
+    document.getElementById('timerStopBtn').onclick = () => stopTimer(false);
+
+
+    document.getElementById('exportBtn').onclick = () => {
+      const payload = { schemaVersion: 2, exportedAt: new Date().toISOString(), meta: state.meta, program: state.program, activeWeek: state.activeWeek, history: state.history, archive: state.archive };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `workout_${todayISO()}.json`; a.click(); URL.revokeObjectURL(url);
+    };
+    document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+    document.getElementById('importFile').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data || typeof data !== 'object' || !data.program?.days) throw new Error('Неверная структура JSON');
+        state.program = data.program;
+        state.activeWeek = data.activeWeek && typeof data.activeWeek === 'object' ? data.activeWeek : {};
+        state.history = data.history && typeof data.history === 'object' ? data.history : {};
+        state.archive = Array.isArray(data.archive) ? data.archive : [];
+        state.meta = { ...(state.meta || {}), ...(data.meta || {}), schemaVersion: 2 };
+        syncAutoWeekDates(false);
+        state.warning = ''; persistAll(); render(); alert('Бэкап успешно импортирован.');
+      } catch (err) { alert(`Ошибка импорта: ${err.message}`); }
+      finally { e.target.value = ''; }
+    };
+
+
+    initStorage();
+    render();
+    setInterval(tickTimer, 1000);
+  </script>
+</body>
+</html>
